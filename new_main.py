@@ -63,24 +63,26 @@ class ReadData:
         spref_data = pd.read_csv(self.file_og_spref_data)
 
         # Drop the courses in to_drop_dir
-        for file in os.listdir(self.to_drop_dir):
-            if file.endswith(".csv"):
-                fname = os.path.join(self.to_drop_dir, file)
-                for course in pd.read_csv(fname):
-                    spref_data.drop(course, axis=1, inplace=True)
+        if os.path.exists(self.to_drop_dir):
+          for file in os.listdir(self.to_drop_dir):
+              if file.endswith(".csv"):
+                  fname = os.path.join(self.to_drop_dir, file)
+                  for course in pd.read_csv(fname):
+                      spref_data.drop(course, axis=1, inplace=True)
 
         # Merge the courses with different aliases under a common name
-        aliases = pd.read_csv(self.file_aliases)
-        for i in range(len(aliases)):
-            # Var course_name is the name under which all aliases will be merged
-            course_name = aliases['course1'][i]
-            # If course_name is not present in spref_data, create a column of zeros for it
-            if course_name not in spref_data:
-                spref_data[course_name] = 0
-            # Add the data from all other alias courses into course_name column
-            for col in list(aliases.columns)[1:]:
-                spref_data[course_name] += spref_data[aliases[col][i]]
-                spref_data.drop(aliases[col][i], axis=1, inplace=True)
+        if os.path.exists(self.file_aliases):
+          aliases = pd.read_csv(self.file_aliases)
+          for i in range(len(aliases)):
+              # Var course_name is the name under which all aliases will be merged
+              course_name = aliases['course1'][i]
+              # If course_name is not present in spref_data, create a column of zeros for it
+              if course_name not in spref_data:
+                  spref_data[course_name] = 0
+              # Add the data from all other alias courses into course_name column
+              for col in list(aliases.columns)[1:]:
+                  spref_data[course_name] += spref_data[aliases[col][i]]
+                  spref_data.drop(aliases[col][i], axis=1, inplace=True)
 
         spref_data.to_csv(self.file_spref_data, index=False)
 
